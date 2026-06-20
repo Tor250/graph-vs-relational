@@ -1,0 +1,30 @@
+Table игровые_элементы {
+  id_элемента integer [pk, increment]
+  название varchar(128) [not null, unique]
+  категория varchar(32) [not null, note: 'chk_категория_элемента: здание | предмет']
+
+  indexes {
+    категория [name: 'ix_игровые_элементы_категория']
+  }
+}
+
+Table характеристики_зданий {
+  id_элемента integer [pk, ref: > игровые_элементы.id_элемента, note: '1:1, ON DELETE CASCADE']
+  потребление_энергии integer [not null, default: 0, note: 'chk_положительная_энергия: >= 0']
+}
+
+Table связи_элементов {
+  id_родителя integer [not null, ref: > игровые_элементы.id_элемента, note: 'ON DELETE CASCADE']
+  id_потомка integer [not null, ref: > игровые_элементы.id_элемента, note: 'ON DELETE CASCADE']
+  тип_зависимости varchar(32) [not null, note: 'chk_валидность_типа: ингредиент_крафта | производит']
+  количество decimal(8,2) [not null, default: 0, note: 'chk_кол_во: > 0']
+
+  Note: 'chk_исключение_петель: id_родителя <> id_потомка'
+
+  indexes {
+    (id_родителя, id_потомка, тип_зависимости) [pk]
+    id_родителя [name: 'ix_зависимости_родитель']
+    id_потомка [name: 'ix_зависимости_потомок']
+    тип_зависимости [name: 'ix_зависимости_тип']
+  }
+}
